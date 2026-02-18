@@ -1,80 +1,90 @@
 # ClientSphere
 
-ClientSphere is a full-stack Django web application for managing client records with authentication and CRUD functionality.  
-It combines Django’s backend framework, Bootstrap styling, and PostgreSQL to deliver a responsive, secure, and extendable platform.  
+ClientSphere is a Django + PostgreSQL CRM app with a modernized React-powered UI layer and MFA-protected access.
 
-
-## 🎬 Demo Preview
-![ClientSphere Demo](https://github.com/user-attachments/assets/3024d2c3-7775-40cf-bdd9-e81bec1519dc)
-
-Full video version:
-https://github.com/user-attachments/assets/b01807f4-d6fc-4c7f-a4cb-2b833c4f412d
-
-
-
-
-
-
-
-## ⚙️ Tech Stack
+## Tech Stack
 
 | Layer | Technology |
-|-------|-------------|
-| Frontend | Django Templates, Bootstrap 5, Custom CSS |
-| Backend | Django 5.x (Python 3) |
+|---|---|
+| Frontend | React 18 (client-rendered in Django templates), Bootstrap 5, custom CSS |
+| Backend | Django 5.x |
 | Database | PostgreSQL |
-| Authentication | Django built-in auth system |
-| Version Control | Git + GitHub |
-| Environment | Ubuntu 22.04 / venv |
-| Planned Enhancements | MFA (Multi-Factor Authentication), Role-Based Access Control (RBAC) |
+| Auth | `django-two-factor-auth` + `django-otp` (TOTP + backup tokens) |
+| Environment | Python venv + `.env` |
 
----
+## Features
 
-## 🌐 Features
+- User registration and secure login flow
+- MFA setup and verification (authenticator app + backup codes)
+- OTP-verified access to client records
+- Responsive modern UI with preserved brand color scheme
+- Django admin support (MFA patched)
 
-### Authentication
-- Secure login and logout flow using Django’s authentication system  
-- User registration with form validation  
-- Admin management through the Django admin panel
+## Local Setup
 
-### Client Management
-- Add, edit, delete, and view client records  
-- Data displayed in a clean, responsive Bootstrap table  
-- Only authenticated users can access records
-
-### Interface and Styling
-- Responsive layout using Bootstrap and custom CSS  
-- Simplified forms and consistent color scheme  
-- Navigation bar for quick access to sections
-
-### System Design
-- Modular Django app structure (crm and website)  
-- Environment-based configuration using dotenv  
-- Requirements file for reproducible dependencies
-
----
-
-## 🚀 Setup Instructions
+### 1. Clone and create environment
 
 ```bash
-# 1. Clone the repository
 git clone https://github.com/EliMeed/ClientSphere.git
 cd ClientSphere
-
-# 2. Create and activate a virtual environment
 python3 -m venv venv
 source venv/bin/activate
-
-# 3. Install dependencies
 pip install -r requirements.txt
+```
 
-# 4. Run migrations
-python manage.py makemigrations
+### 2. Configure environment variables
+
+Create `.env` in project root:
+
+```env
+DJANGO_SECRET_KEY=replace-with-a-strong-random-key
+DJANGO_DEBUG=True
+DJANGO_ALLOWED_HOSTS=127.0.0.1,localhost
+
+DB_NAME=managers
+DB_USER=appuser
+DB_PASSWORD=replace-with-db-password
+DB_HOST=127.0.0.1
+DB_PORT=5432
+
+DJANGO_SECURE_SSL_REDIRECT=False
+```
+
+You can start from:
+
+```bash
+cp .env.example .env
+```
+
+### 3. Prepare PostgreSQL
+
+Make sure PostgreSQL is running and credentials in `.env` are valid.
+
+Example setup:
+
+```bash
+sudo -u postgres psql -c "CREATE USER appuser WITH PASSWORD 'your_password';"
+sudo -u postgres psql -c "CREATE DATABASE managers OWNER appuser;"
+```
+
+### 4. Run migrations and start app
+
+```bash
 python manage.py migrate
-
-# 5. Create a superuser
 python manage.py createsuperuser
-
-# 6. Start the development server
 python manage.py runserver
+```
+
+## MFA Endpoints
+
+- Login: `/account/login/`
+- MFA setup: `/account/two_factor/setup/`
+- Backup tokens: `/account/two_factor/backup/tokens/`
+
+## Security Notes
+
+- Do not commit `.env`
+- Use strong secrets/passwords in non-local environments
+- Set `DJANGO_DEBUG=False` in production
+- Configure production hostnames in `DJANGO_ALLOWED_HOSTS`
 
